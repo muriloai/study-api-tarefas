@@ -1,7 +1,7 @@
 using ApiTarefas.DTOs;
 using ApiTarefas.Models;
 using ApiTarefas.Models.Errors;
-using ApiTarefas.Services;
+using ApiTarefas.Services.Interfaces;
 using ApiTarefas.Views;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,16 +11,16 @@ namespace ApiTarefas.Controllers;
 [Route("/tarefas")]
 public class TarefasController : ControllerBase
 {
-    private TarefaService _service;
-    public TarefasController(TarefaService service)
+    private ITarefaService _service;
+    public TarefasController(ITarefaService service)
     {
         _service = service;
     }
 
     [HttpGet]
-    public IActionResult ShowAll()
+    public IActionResult ShowAll(int page = 1)
     {
-        List<TarefaModel> listaTarefasModels = _service.Listar();
+        List<TarefaModel> listaTarefasModels = _service.Listar(page);
         return StatusCode(200, listaTarefasModels);
     }
 

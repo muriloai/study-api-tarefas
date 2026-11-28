@@ -24,9 +24,10 @@
 - Uso de `sealed` em algumas classes para ganho de velocidade no JIT, então todas Models agora usam `sealed class` que são bloqueadas para herança;
 - Criação de DTOs e com uso de `sealed record` em vez de `class`, onde `record` é um tipo de classe ágil para transporte e representação de dados, boa também para mensagens de fila/eventos, e resultados de consultas e ainda possui o benefício do `sealed`;
 - Views curtas usam `record struct` em vez de `class` que é ideal para classes de até 16 bytes com no máximo até 4 campos primitivos, pois assim não alocam memória heap e não poderão usar Reflections nesta solução, mas se estrutura conter muitas propriedades então deverá usar `class` mesmo;
+- Services implementam interfaces as quais são agora recebidas nos controlers em vez de instância direta, não muda nada ao rodar aplicação, porém **libera** o Service e Controller para testes;
+- Listagem agora é paginada porém síncrona, usando ToList() sib skip + take do IQueryable, vai ter que implementar operações assíncronas depois;
 - Validação e erros sem padronização: erros de validação do EF não são no formato esperado ErrorView, vai ser necessário definir regras e formato consistente;
 - O Model é entidade do banco e contrato público da API: mudança afeta clientes, todas as propriedades ficam expostas, deverá criar DTOs para criação atualização e respota entregando mais controle no contrato público.
-- Listagem é limitada e síncrona, usando ToList() vem todos registros de uma vez, vai ter que implementar paginação e operações assíncronas.
 - Solução não possui ainda testes: criar testes unitários nas áreas principais;
 
 ## Tecnologias

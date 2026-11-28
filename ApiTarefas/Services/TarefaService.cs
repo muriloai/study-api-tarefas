@@ -2,10 +2,11 @@
 using ApiTarefas.DTOs;
 using ApiTarefas.Models;
 using ApiTarefas.Models.Errors;
+using ApiTarefas.Services.Interfaces;
 
 namespace ApiTarefas.Services;
 
-public sealed class TarefaService
+public sealed class TarefaService : ITarefaService
 {
     private TarefasDbContext _db;
     public TarefaService(TarefasDbContext db)
@@ -13,9 +14,14 @@ public sealed class TarefaService
         _db = db;
     }
 
-    public List<TarefaModel> Listar()
+    public List<TarefaModel> Listar(int page)
     {
-        return _db.Tarefas.ToList();
+        page = (page < 1) ? 1 : page;
+        int limit = 2;
+        int offset = (page - 1) * limit;
+        return _db.Tarefas
+            .Skip(offset)
+            .Take(limit).ToList();
     }
 
     public TarefaModel Incluir(TarefaDTO tarefaDTO)
