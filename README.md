@@ -1,5 +1,17 @@
 # API de Tarefas
 
+## Workflow de Desenvolvimento
+
+- Criação do projeto ASP.NET Core Web Api em C#.
+- Instalação de EF Core + OpenAPI + EF Core Tools + MySQL EF Core;
+- Criação de pastas: Models + Views + Controllers + Database;
+- Preparação da conexão com MySQL;
+- Uso de MVC em API: **Controller** possui rotas e métodos que formam as URLs/endpoints as quais podem receber **payloads** que serão convertidos em **Models** (que são preparados para com notations de banco de dados perante EF) para serem processados dentro dos métodos e estes retornam sempre um **IActionResult** com algum resultado seja ele um único ou uma coleção de Models ou uma única **View**;
+- Criação das Models + Views + Controllers;
+- Instalar o EF Tools para mexer com migrations;
+- Criar e aplicar migrations a cada etapa que for construindo e alterando os Models;
+- Após isso tudo, vai funciona automaticamente: acessando ednpoint e efetuando ações.
+
 ## Tecnologias
 - .NET 10
 - ASP.NET Core

@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace ApiTarefas.Migrations
 {
-    [DbContext(typeof(Database.AppContext))]
+    [DbContext(typeof(Database.ApiDbContext))]
     [Migration("20261128000911_TarefasMigracaoInicial")]
     partial class TarefasMigracaoInicial
     {

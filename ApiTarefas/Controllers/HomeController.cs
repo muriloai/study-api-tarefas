@@ -7,7 +7,6 @@ namespace ApiTarefas.Controllers;
 [Route("/")]
 public class HomeController : ControllerBase
 {
-
     [HttpGet]
     public HomeView Index()
     {

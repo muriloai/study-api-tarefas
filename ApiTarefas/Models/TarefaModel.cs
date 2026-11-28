@@ -1,11 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ApiTarefas.Models;
 
 [Table(name:"tarefas")]
-public class TarefasModel
+public class TarefaModel
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

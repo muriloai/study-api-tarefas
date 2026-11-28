@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 //Conectar ao MySQL
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<ApiTarefas.Database.AppContext>(options =>
+builder.Services.AddDbContext<ApiTarefas.Database.ApiDbContext>(options =>
     options.UseMySQL(connectionString!));
 
 // Add services to the container.
