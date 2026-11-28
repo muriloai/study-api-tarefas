@@ -1,6 +1,6 @@
 ﻿namespace ApiTarefas.Views;
 
-public class HomeView
+public record struct HomeView
 {
     public required string Mensagem { get; set; }
     public required string Documentacao { get; set; }

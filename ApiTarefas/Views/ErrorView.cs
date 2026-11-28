@@ -1,6 +1,6 @@
 ﻿namespace ApiTarefas.Views;
 
-public class ErrorView
+public record struct ErrorView
 {
     public required string Mensagem { get; set; }
 }

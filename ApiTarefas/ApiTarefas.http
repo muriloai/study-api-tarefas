@@ -1,6 +1,6 @@
 @ApiTarefas_HostAddress = http://localhost:5183
 
-GET {{ApiTarefas_HostAddress}}/weatherforecast/
+GET {{ApiTarefas_HostAddress}}/tarefas/
 Accept: application/json
 
 ###

@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApiTarefas.Database;
 
-public class ApiDbContext : DbContext
+public class TarefasDbContext : DbContext
 {
-    public ApiDbContext(DbContextOptions<ApiDbContext> options) : base(options) { }
+    public TarefasDbContext(DbContextOptions<TarefasDbContext> options) : base(options) { }
     public DbSet<TarefaModel> Tarefas { get; set; }
 }

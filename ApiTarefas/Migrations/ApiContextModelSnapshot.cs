@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace ApiTarefas.Migrations
 {
-    [DbContext(typeof(Database.ApiDbContext))]
+    [DbContext(typeof(Database.TarefasDbContext))]
     partial class ApiContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

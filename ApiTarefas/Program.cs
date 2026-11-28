@@ -1,14 +1,17 @@
 using ApiTarefas.Database;
+using ApiTarefas.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//Conectar ao MySQL
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<ApiTarefas.Database.ApiDbContext>(options =>
-    options.UseMySQL(connectionString!));
 
 // Add services to the container.
+builder.Services.AddDbContext<TarefasDbContext>(options =>
+    options.UseMySQL(connectionString!));
+
+builder.Services.AddScoped<TarefaService>();
+
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

@@ -1,8 +1,9 @@
-using ApiTarefas.Database;
+using ApiTarefas.DTOs;
 using ApiTarefas.Models;
+using ApiTarefas.Models.Errors;
+using ApiTarefas.Services;
 using ApiTarefas.Views;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ApiTarefas.Controllers;
 
@@ -10,73 +11,72 @@ namespace ApiTarefas.Controllers;
 [Route("/tarefas")]
 public class TarefasController : ControllerBase
 {
-    private ApiDbContext _apcdb;
-    public TarefasController(ApiDbContext apcdb)
+    private TarefaService _service;
+    public TarefasController(TarefaService service)
     {
-        _apcdb = apcdb;
+        _service = service;
     }
 
     [HttpGet]
-    public IActionResult Get()
+    public IActionResult ShowAll()
     {
-        List<TarefaModel> listaTarefasModels = _apcdb.Tarefas.ToList();
+        List<TarefaModel> listaTarefasModels = _service.Listar();
         return StatusCode(200, listaTarefasModels);
     }
 
     [HttpGet("{id}")]
-    public IActionResult Get([FromRoute] int id)
+    public IActionResult Show([FromRoute] int id)
     {
-        TarefaModel? tarefaDb = _apcdb.Tarefas.Find(id);
-
-        if (tarefaDb == null)
-            return StatusCode(404, new ErrorView { Mensagem = $"Id {id} Não Encontrado para esta Tarefa!" });
-
-        return StatusCode(200, tarefaDb);
+        try
+        {
+            TarefaModel? tarefaDb = _service.BuscaPorId(id);
+            return StatusCode(200, tarefaDb);
+        }
+        catch (TarefaError tError)
+        {
+            return StatusCode(404, new ErrorView { Mensagem = tError.Message });
+        }
     }
 
-
     [HttpPost]
-    public IActionResult Create([FromBody] TarefaModel tarefaModel)
+    public IActionResult Create([FromBody] TarefaDTO tarefaDto)
     {
-        if (string.IsNullOrEmpty(tarefaModel.Titulo))
-            return StatusCode(400, new ErrorView { Mensagem = "O Título é Obrigatório!" });
-
-        _apcdb.Tarefas.Add(tarefaModel);
-        _apcdb.SaveChanges();
-        return StatusCode(201, tarefaModel);
+        try
+        {
+            TarefaModel tarefaResultado = _service.Incluir(tarefaDto);
+            return StatusCode(201, tarefaResultado);
+        }
+        catch (TarefaError tError)
+        {
+            return StatusCode(400, new ErrorView { Mensagem = tError.Message });
+        }
     }
 
     [HttpPut("{id}")]
-    public IActionResult Update([FromRoute] int id, [FromBody] TarefaModel tarefaModel)
+    public IActionResult Update([FromRoute] int id, [FromBody] TarefaDTO tarefaDto)
     {
-        if (string.IsNullOrEmpty(tarefaModel.Titulo))
-            return StatusCode(400, new ErrorView { Mensagem = "O Título é Obrigatório!" });
-
-        TarefaModel? tarefaDb = _apcdb.Tarefas.Find(id);
-
-        if (tarefaDb == null)
-            return StatusCode(404, new ErrorView { Mensagem = $"Id {id} Não Encontrado para esta Tarefa!" });
-
-
-        tarefaDb.Titulo = tarefaModel.Titulo;
-        tarefaDb.Descricao = tarefaModel.Descricao;
-        tarefaDb.Conclusao = tarefaModel.Conclusao;
-
-        _apcdb.Tarefas.Update(tarefaDb);
-        _apcdb.SaveChanges();
-        return StatusCode(200, tarefaDb);
+        try
+        {
+            TarefaModel tarefaModelAjustada = _service.Update(id, tarefaDto);
+            return StatusCode(200, tarefaModelAjustada);
+        }
+        catch (TarefaError tError)
+        {
+            return StatusCode(400, new ErrorView { Mensagem = tError.Message });
+        }
     }
 
     [HttpDelete("{id}")]
     public IActionResult Delete([FromRoute] int id)
     {
-        TarefaModel? tarefaDb = _apcdb.Tarefas.Find(id);
-
-        if (tarefaDb == null)
-            return StatusCode(404, new ErrorView { Mensagem = $"Id {id} Não Encontrado para esta Tarefa!" });
-
-        _apcdb.Tarefas.Remove(tarefaDb);
-        _apcdb.SaveChanges();
-        return StatusCode(204);
+        try
+        {
+            _service.Deletar(id);
+            return StatusCode(204);
+        }
+        catch (TarefaError tError)
+        {
+            return StatusCode(400, new ErrorView { Mensagem = tError.Message });
+        }
     }
 }

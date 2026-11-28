@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace ApiTarefas.Models;
 
 [Table(name:"tarefas")]
-public class TarefaModel
+public sealed class TarefaModel
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
