@@ -5,8 +5,11 @@ API RESTful para gerenciamento de tarefas desenvolvida em **.NET 10** e **MySQL*
 ---
 
 ## Stack Tecnológica
+
 - **.NET 10** / **ASP.NET Core Web API**
-- **Entity Framework Core 10** (`MySql.EntityFrameworkCore`)
+- **Entity Framework Core 10**
+- Conector MySQL `MySql.EntityFrameworkCore`
+- Entity Framework Core Tools `Microsoft.EntityFrameworkCore.Tools`
 - **MySQL 8.3**
 - **OpenAPI** (`/openapi/v1.json`)
 
@@ -15,13 +18,13 @@ API RESTful para gerenciamento de tarefas desenvolvida em **.NET 10** e **MySQL*
 ## Arquitetura e Decisões Técnicas
 
 **Separação de Responsabilidades**  
-`Controllers` enxutos delegando regras de negócio e persistência para a camada de `Services` via interfaces (`Scoped` DI).
+`Controllers` enxutos delegando regras de negócio e persistência para a camada de `Services` via interfaces sob `Scoped` DI.
 
 **Modelagem Otimizada**  
-Uso de `sealed class` em entidades, `sealed record` para DTOs imutáveis e `record struct` em projeções leves para reduzir alocações na heap.
+Uso de `sealed class` em entidades, `sealed record` para DTOs imutáveis e `record struct` em projeções leves (até 16 bytes / 4 campos primitivos) para alocação na stack e redução de pressão no Garbage Collector.
 
 **Tratamento de Domínio**  
-Exceções customizadas em `Models/Erros` para regras de negócio específicas.
+Exceções customizadas em `Models/Erros` para regras de negócio específicas lançadas pelos `Services`.
 
 **Paginação**  
 Listagem paginada via `IQueryable` (`Skip` / `Take`).
@@ -30,32 +33,35 @@ Listagem paginada via `IQueryable` (`Skip` / `Take`).
 
 ## Evolução do Projeto
 
-| Versão | Treinamento / Etapa | Principais Entregas | Notas Técnicas |
-| :--- | :--- | :--- | :--- |
-| **[v1.0.0](../../releases/tag/v1.0.0)** | Criando uma API Utilizando C# | CRUD de tarefas, EF Core + MySQL, camada `Services`, interfaces, `sealed`/`record` e paginação | [Ver diário da Etapa 01](docs/etapas/01-api-base.md) |
+| Versão                                  | Treinamento / Etapa | Principais Entregas                                                                                            | Notas Técnicas                                                  |
+| :-------------------------------------- | :------------------ | :------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- |
+| **[v1.0.0](../../releases/tag/v1.0.0)** | Etapa 01            | CRUD de tarefas, EF Core + MySQL, camada `Services`, interfaces, `sealed`/`record`/`record struct` e paginação | [Ver diário e insights](docs/etapas/01-api-base.md) |
 
 ---
 
 ## Como Executar Localmente?
 
 ### Pré-requisitos
+
 - [.NET 10 SDK](https://dotnet.microsoft.com/)
 - Servidor **MySQL 8.3** ativo
-- **EF Core Tools:**
+- **EF Core Tools** compatível com a versão do EF deste projeto:
 
-    `dotnet tool install --global dotnet-ef`
+      dotnet tool install --global dotnet-ef
 
 ### Configuração e Execução
-- Opcionalmente, é possível configurar a string de conexão localmente via **User Secrets**:
 
-       cd ApiTarefas
-       dotnet user-secrets init
-       dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=ApiTarefas;Uid=root;Pwd=sua_senha;"
-
-- Aplique as migrations para criar o banco de dados:
+Aplique as migrations para criar o banco de dados:
 
        dotnet ef database update
 
-3. Inicie a aplicação:
+Inicie a aplicação:
 
        dotnet run
+
+### Ao Desenvolver no Dia a Dia
+
+Sempre que criar ou atualizar entidades de banco de dados em `Models/`, gere uma nova migration antes de aplicar no banco:
+
+    dotnet ef migrations add NomeDaMigration
+    dotnet ef database update
