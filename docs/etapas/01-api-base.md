@@ -4,54 +4,36 @@
 - **Treinamentos:**
   - Criando uma API Utilizando C# - Danilo Aparecido | Fundador, Didox Business & Technology
   - Resolvendo desafios de código em C# - Venilton Flavo Jr | Tech Lead na DIO
-- **Release:** [`v1.0.0`](../../../releases/tag/v1.0.1)
 
 ---
 
 ## Fundação e Infraestrutura | Primeiro Passo
 
-- **Criação do Projeto**</br>
-Uso de **ASP.NET Core Web API** em C# com .NET 10, OpenAPI e EF Core Tools.
-
-- **Estruturação Inicial das Pastas**</br>
-`Models`, `Views`, `Controllers` e `Database`.
-
-- **Injeção de Dependência do Banco**</br>
-Criação do contexto de banco herdando de `DbContext` e registrado como `Scoped` no `Program.cs`. As classes que solicitam o contexto no construtor recebem a instância automaticamente sem conhecer detalhes do provedor MySQL.
-
-- **Fluxo MVC em API**</br>
-`Controllers` expõem rotas e métodos que recebem payloads convertidos em `Models` (anotadas para o EF Core), processam a requisição e retornam `IActionResult` contendo entidades ou `Views`.
-
-- **Migrations**</br>
-Configuração do `dotnet-ef` para gerar e aplicar alterações incrementais do esquema no MySQL (`dotnet ef migrations add` / `dotnet ef database update`).
+- **Setup do Projeto:** Criação da **ASP.NET Core Web API** em **.NET 10** com **Entity Framework Core 10** (`MySql.EntityFrameworkCore`), **OpenAPI** e **EF Core Tools**.
+- **Organização Inicial:** Estruturação do projeto nas pastas `Models`, `Views`, `Controllers` e `Database`.
+- **Contexto de Banco Desacoplado (`TarefasDbContext`):** Classe em `Database/` que herda de `DbContext`, expõe os `DbSet<T>` das entidades e recebe `DbContextOptions<TarefasDbContext>` via construtor, mantendo o domínio desacoplado do provedor de banco de dados.
+- **Injeção de Dependência (`Scoped`):** Registro de `TarefasDbContext` no `Program.cs` via `AddDbContext` apontando para o MySQL, garantindo uma instância isolada por requisição HTTP injetada automaticamente nos construtores dependentes.
+- **Fluxo HTTP em Web API:** `Controllers` definem rotas e endpoints que recebem payloads JSON convertidos via _Model Binding_ em `Models` (anotadas para mapeamento relacional e validação), delegam o processamento e retornam `IActionResult` contendo o status HTTP adequado e o resultado serializado (entidade, coleção ou `View`).
+- **Migrations:** Versionamento incremental do esquema no MySQL utilizando `dotnet ef migrations add` e `dotnet ef database update`.
 
 ---
 
 ## Evolução Estrutural e Decisões de Engenharia | Segundo Passo
 
-- **Camada de Serviços (`Service/`)**</br>
-Extração das regras de negócio e operações de banco dos `Controllers` para classes de serviço.
-
-- **Desacoplamento por Interfaces**</br>
-Os `Services` passaram a implementar interfaces registradas via `AddScoped` no `Program.cs`, preparando tanto `Services` quanto `Controllers` para testes unitários isolados.
-
-- **Exceções de Domínio (`Models/Erros/`)**</br>
-Substituição de `Exceptions` genéricas por exceções tipadas por entidade, lançadas diretamente nas validações dos `Services`.
-
-- **Otimização de Memória e JIT**
-  - `sealed class` nas `Models` para bloquear herança indevida e permitir *devirtualization* pelo compilador JIT.
-
-  - `sealed record` nos DTOs para transporte imutável e ágil de dados, que é também adequado para eventos/mensageria.
-
-  - `record struct` em `Views` curtas (até 16 bytes e até 4 campos primitivos) para alocação direta na *stack*, evitando alocações na heap e mantendo `class` apenas para estruturas maiores.
-
-- **Paginação**</br>
-Implementação de listagem paginada via `Skip` e `Take` sobre `IQueryable`.
+- **Camada de Serviços (`Service/`):** Extração das regras de negócio e consultas ao banco para classes de serviço dedicadas, deixando os `Controllers` responsáveis apenas pelo contrato HTTP.
+- **Inversão de Dependência com Interfaces:** Os `Services` passaram a implementar interfaces registradas com `AddScoped` no `Program.cs`. Embora não altere o comportamento em execução, o desacoplamento viabiliza testes unitários isolados com _mocks_ para `Services` e `Controllers`.
+- **Exceções de Domínio (`Models/Erros/`):** Substituição de `Exception` genéricas por exceções tipadas por entidade, lançadas nas validações de negócio dentro dos `Services`.
+- **Otimizações de Tipagem, Memória e JIT:**
+  - **`sealed class` nas Entidades (`Models`):** Bloqueia herança indevida e permite ao compilador JIT aplicar _devirtualization_ e _inlining_ em chamadas de métodos.
+  - **`sealed record` nos DTOs:** Empregado para transporte e projeção de dados imutáveis (adequado também para mensagens de fila e eventos), unindo igualdade baseada em valor (_value-based equality_) e sintaxe enxuta aos benefícios de `sealed`.
+  - **`record struct` em Projeções Curtas (`Views`):** Usado como _value type_ para estruturas pequenas (até **16 bytes** e no máximo **4 campos primitivos**), evitando alocações individuais na _heap_ e pressão no Garbage Collector sem penalidade de cópia por valor, além de gerar comparações de igualdade em tempo de compilação (evitando o _fallback_ via _Reflection_ do `ValueType.Equals` tradicional). Estruturas maiores permanecem como `class` ou `record`.
+- **Paginação Executada no Banco:** Listagem paginada aplicando `Skip()` e `Take()` diretamente sobre `IQueryable` antes da materialização com `ToList()`, garantindo que `OFFSET` e `LIMIT` sejam traduzidos para SQL e executados pelo MySQL em vez de paginar registros em memória.
 
 ---
 
 ## Pontos de Melhoria Detectados nesta Etapa
-- [ ] **Assincronicidade:** Migrar operações e listagens de banco síncronas (`ToList()`) para fluxo assíncrono (`async/await` + `ToListAsync()`).
-- [ ] **Contratos Públicos (DTOs):** Isolar entidades do banco dos contratos externos da API criando DTOs dedicados de entrada (`Create` / `Update`) e saída (`Response`), evitando exposição acidental de propriedades.
-- [ ] **Padronização de Erros:** Uniformizar erros de validação do EF Core e exceções da API no formato padrão (`ErrorView` / `ProblemDetails`).
-- [ ] **Testes Automatizados:** Criar projeto de testes unitários cobrindo as regras principais nos `Services` e fluxos dos `Controllers`.
+
+- [ ] **Execução Assíncrona:** Migrar consultas e operações de persistência síncronas (`ToList()`, `SaveChanges()`) para fluxo assíncrono (`ToListAsync()`, `SaveChangesAsync()` com `async/await`), evitando bloqueio de _threads_ durante operações de I/O.
+- [ ] **Separação entre Entidades e Contratos Públicos:** Desacoplar as `Models` de persistência dos contratos expostos na API criando DTOs dedicados para criação (`Create`), atualização (`Update`) e resposta (`Response`), evitando exposição acidental de propriedades e quebra de clientes em alterações internas.
+- [ ] **Padronização de Erros e Validação:** Unificar exceções de domínio, erros de validação de entrada e falhas do EF Core (`DbUpdateException`) em um formato de resposta consistente (`ErrorView` / `ProblemDetails`).
+- [ ] **Testes Automatizados:** Criar suíte de testes unitários cobrindo as regras de negócio nos `Services` e os fluxos dos `Controllers`.
