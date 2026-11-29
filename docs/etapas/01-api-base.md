@@ -27,7 +27,7 @@ Configuração do `dotnet-ef` para gerar e aplicar alterações incrementais do 
 
 ---
 
-## 2. Evolução Estrutural e Decisões de Engenharia | Segundo Passo
+## Evolução Estrutural e Decisões de Engenharia | Segundo Passo
 
 - **Camada de Serviços (`Service/`)**</br>
 Extração das regras de negócio e operações de banco dos `Controllers` para classes de serviço.
